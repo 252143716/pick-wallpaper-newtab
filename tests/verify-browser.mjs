@@ -16,8 +16,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '..');
 
-const ARTIFACT_DIR = process.env.PRISM_ARTIFACT_DIR ||
-  "C:\\Users\\q'we'r't\\.gemini\\antigravity\\brain\\1359d7c4-0386-4053-8ef2-f694ff852907";
+const ARTIFACT_DIR = process.env.PRISM_ARTIFACT_DIR || path.join(os.tmpdir(), "pick-newtab-screenshots");
+fs.mkdirSync(ARTIFACT_DIR, { recursive: true });
 
 const EDGE_CANDIDATES = [
   'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
