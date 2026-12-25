@@ -104,7 +104,7 @@
       if (hasOpenOverlay()) return;
       if (window.PrismPager?.getCurrentPage?.() > 0 && !document.body.classList.contains("is-immersive")) return;
       if (e.target.closest(
-        ".glass-widget, .prism-tile, #searchCapsule, #pagerNav, #folderPanel, #settingsDrawer, #musicModal, #weatherModal, #itemDialog, #contextMenu, .classic-topbar, .classic-search, .classic-bookmarks, .video-timeline, button, a, input, textarea"
+        ".glass-widget, .prism-tile, #searchCapsule, #pagerNav, #folderStage, #folderPanel, #settingsDrawer, #musicModal, #weatherModal, #itemDialog, #contextMenu, .classic-topbar, .classic-search, .classic-bookmarks, .video-timeline, button, a, input, textarea"
       )) {
         return;
       }

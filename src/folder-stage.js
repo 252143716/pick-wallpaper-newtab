@@ -44,8 +44,16 @@
   let openState = false;
   let closingState = false;
   let animToken = 0;
+  let openedAt = 0;
   let lastWheelTurnTs = 0;
   let titleSaveTimer = 0;
+
+  function cancelElementAnimations(el) {
+    if (!el || typeof el.getAnimations !== "function") return;
+    for (const anim of el.getAnimations()) {
+      try { anim.cancel(); } catch { /* ignore */ }
+    }
+  }
 
   // Shared drag state across containers (shortcuts grid, folders grid, open folder grid, backdrop)
   const containerHandlers = new WeakMap();
@@ -373,8 +381,9 @@
       rects.push(slots[i].getBoundingClientRect());
     }
 
-    // Subtle bloom on folder panel
+    // Subtle bloom on folder panel (cancel any lingering animations first so opacity never snaps back to 0)
     if (els.panel && typeof els.panel.animate === "function") {
+      cancelElementAnimations(els.panel);
       els.panel.animate(
         [
           { transform: "scale(0.92)", opacity: 0 },
@@ -445,10 +454,12 @@
     if (!els.stage || !els.grid) return false;
 
     animToken += 1;
+    openedAt = typeof performance !== "undefined" ? performance.now() : Date.now();
     closingState = false;
     openState = true;
     currentFolderId = folder.id;
     currentPage = 0;
+    cancelElementAnimations(els.panel);
 
     let resolvedOrigin = originEl;
     if (!resolvedOrigin && folder.id) {
@@ -499,14 +510,16 @@
 
     const finalizeClose = () => {
       if (token !== animToken) return;
-      if (els.grid) {
-        unregisterGridTiles(els.grid);
-        els.grid.innerHTML = "";
-      }
       if (els.stage) {
         els.stage.hidden = true;
         els.stage.setAttribute("aria-hidden", "true");
         els.stage.classList.remove("is-open");
+      }
+      // Cancel fill:"forwards" close animations so #folderPanel never gets stuck at opacity:0 on subsequent opens
+      cancelElementAnimations(els.panel);
+      if (els.grid) {
+        unregisterGridTiles(els.grid);
+        els.grid.innerHTML = "";
       }
       openState = false;
       closingState = false;
@@ -1088,7 +1101,11 @@
 
     const els = getEls();
     if (els.backdrop) {
-      els.backdrop.addEventListener("click", closeFolder);
+      els.backdrop.addEventListener("click", () => {
+        const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+        if (now - openedAt < 200) return;
+        closeFolder();
+      });
       bindBackdropExtract(els.backdrop);
     }
     if (els.closeBtn) {
