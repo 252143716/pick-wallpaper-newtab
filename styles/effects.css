@@ -42,6 +42,13 @@
     visibility 0ms linear 0ms;
 }
 
+/* Allow clicking outside the centered panel on Page 1/2 (even over interactive Web wallpapers)
+   to return directly to Page 0 Daily Desktop, while keeping Page 0 center transparent to wallpaper. */
+#pageQuickHub.is-active,
+#pageWallpaperCenter.is-active:not(.is-previewing) {
+  pointer-events: auto;
+}
+
 .prism-page.is-prev {
   opacity: 0;
   visibility: hidden;

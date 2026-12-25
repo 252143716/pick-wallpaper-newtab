@@ -18,7 +18,30 @@
   let currentPage = 0;
   let wheelEnabled = true;
   let lastFlipTs = 0;
+  let outsideDownEligible = false;
   const listeners = new Set();
+
+  const FRAME_INSIDE_SELECTOR = [
+    ".quick-hub-shell",
+    ".wp-center-shell",
+    ".wp-shell",
+    ".wp-center",
+    ".wp-tuning-drawer",
+    ".wp-preview-bar",
+    ".wp-ws-modal",
+    ".wp-import-panel",
+    "#searchCapsuleHost",
+    "#pagerNav",
+    "#folderStage",
+    "#settingsDrawer",
+    "#musicModal",
+    "#weatherModal",
+    "#itemDialog",
+    "#removeDialog",
+    "#contextMenu",
+    ".video-timeline",
+    "#exitWallpaper"
+  ].join(", ");
 
   function hasDocument() {
     return typeof document !== "undefined" && typeof window !== "undefined";
@@ -343,8 +366,36 @@
       } else if (e.key === "PageUp") {
         e.preventDefault();
         prev();
+      } else if (e.key === "Escape" && currentPage > 0) {
+        const wpPage = document.getElementById("pageWallpaperCenter");
+        if (wpPage && wpPage.classList.contains("is-previewing")) return;
+        e.preventDefault();
+        goTo(0);
       }
     }
+  }
+
+  function isOutsidePageFrame(target) {
+    if (!target || target.nodeType !== 1) return false;
+    const wpPage = document.getElementById("pageWallpaperCenter");
+    if (wpPage && wpPage.classList.contains("is-previewing")) return false;
+    return !target.closest(FRAME_INSIDE_SELECTOR);
+  }
+
+  function handleOutsidePointerDown(e) {
+    if (currentPage <= 0 || e.button !== 0 || isPagingBlockedByState()) {
+      outsideDownEligible = false;
+      return;
+    }
+    outsideDownEligible = isOutsidePageFrame(e.target);
+  }
+
+  function handleOutsideClick(e) {
+    const eligible = outsideDownEligible;
+    outsideDownEligible = false;
+    if (!eligible || currentPage <= 0 || e.button !== 0 || isPagingBlockedByState()) return;
+    if (!isOutsidePageFrame(e.target)) return;
+    goTo(0);
   }
 
   function handleNavClick(e) {
@@ -386,6 +437,8 @@
 
     window.addEventListener("wheel", handleWheel, { passive: true });
     window.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("pointerdown", handleOutsidePointerDown, true);
+    document.addEventListener("click", handleOutsideClick);
 
     const nav = document.getElementById("pagerNav");
     if (nav) {
