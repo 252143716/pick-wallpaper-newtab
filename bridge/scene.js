@@ -6,6 +6,7 @@
   let spectrum = new Float32Array(128);
   const audio={snapshot:()=>({left:spectrum.subarray(0,64), right:spectrum.subarray(64)})};
   const media=WebWallGL.createMediaSource({hasMedia:false});
+  const resolveDpr=(val)=>Number(val)>0?Number(val):Math.min(1.5,window.devicePixelRatio||1);
   async function mount(m) {
     paused=m.paused;
     const t=lastTune=m.tune;
@@ -13,7 +14,7 @@
     const buildOptions=(source)=>({
       source,audio,media,volume:t.sound?1:0,fit:t.fit==="fill"?"stretch":t.fit,
       autoplay:true,autoQuality:false,quality:t.qualityConfig,fps:t.fps,
-      properties:t.properties||{},renderDpr:Number(t.renderDpr),mountTimeoutMs:45000,
+      properties:t.properties||{},renderDpr:resolveDpr(t.renderDpr),mountTimeoutMs:45000,
       onDiagnostic:(msg,level)=>{if(level==="error"||level==="warn")console.warn("Scene",msg);},
       onError:err=>{
         console.warn("Scene",err);
@@ -70,7 +71,7 @@
         if(prev.sound!==t.sound)engine.setVolume(t.sound?1:0);
         if(prev.fps!==t.fps)engine.setFps(t.fps);
         if(prev.quality!==t.quality)engine.setQuality(t.qualityConfig);
-        if(prev.renderDpr!==t.renderDpr)await engine.setRenderDpr(Number(t.renderDpr));
+        if(prev.renderDpr!==t.renderDpr)await engine.setRenderDpr(resolveDpr(t.renderDpr));
         break;
       }
     }

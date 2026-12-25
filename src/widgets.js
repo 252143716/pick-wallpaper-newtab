@@ -103,6 +103,8 @@
 
   // ==================== CLOCK & AUTO-REFRESH WEATHER ====================
   let clockTimer = null;
+  let lastClockText = "";
+  let lastDateText = "";
   let weatherData = null;
   let weatherFetching = false;
   let weatherAbort = null;
@@ -141,11 +143,15 @@
     const mm = String(now.getMinutes()).padStart(2, "0");
     const ss = String(now.getSeconds()).padStart(2, "0");
     const showSec = Boolean(getStore()?.settings?.clockSeconds);
-    if (timeEl) {
-      timeEl.textContent = showSec ? `${hh}:${mm}:${ss}` : `${hh}:${mm}`;
+    const nextTime = showSec ? `${hh}:${mm}:${ss}` : `${hh}:${mm}`;
+    const nextDate = `${now.getMonth() + 1}月${now.getDate()}日 · ${WEEKDAYS_ZH[now.getDay()]}`;
+    if (timeEl && nextTime !== lastClockText) {
+      lastClockText = nextTime;
+      timeEl.textContent = nextTime;
     }
-    if (dateEl) {
-      dateEl.textContent = `${now.getMonth() + 1}月${now.getDate()}日 · ${WEEKDAYS_ZH[now.getDay()]}`;
+    if (dateEl && nextDate !== lastDateText) {
+      lastDateText = nextDate;
+      dateEl.textContent = nextDate;
     }
   }
 

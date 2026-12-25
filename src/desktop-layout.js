@@ -1151,6 +1151,14 @@
           <input type="checkbox" id="chkLowPerf" ${s.perfMode === "low" ? "checked" : ""}>
           <i></i>
         </label>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px">
+          <span style="font-size:12px;color:var(--text-secondary)">视频壁纸底部进度条</span>
+          <div class="seg-group">
+            <button type="button" class="seg-btn${(s.timelineMode || "auto") === "hidden" ? " is-active" : ""}" data-timeline-mode="hidden">不显示</button>
+            <button type="button" class="seg-btn${(s.timelineMode || "auto") === "auto" ? " is-active" : ""}" data-timeline-mode="auto">悬停自动</button>
+            <button type="button" class="seg-btn${(s.timelineMode || "auto") === "always" ? " is-active" : ""}" data-timeline-mode="always">始终显示</button>
+          </div>
+        </div>
       </section>
 
       <section class="drawer-section">
@@ -1299,6 +1307,15 @@
       const mode = e.target.checked ? "low" : "normal";
       updateSettings({ perfMode: mode });
       window.PrismPhysics?.setEnabled?.(mode !== "low");
+    });
+
+    body.querySelectorAll("[data-timeline-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mode = btn.dataset.timelineMode;
+        updateSettings({ timelineMode: mode });
+        window.PrismWallpaper?.setTimelineMode?.(mode);
+        renderSettingsDrawerContent();
+      });
     });
 
     body.querySelectorAll("[data-widget-vis]").forEach((cb) => {

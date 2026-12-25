@@ -123,7 +123,7 @@
     const vp = window.__PICK_VP__;
     const w = Math.max(320, Math.round(Number(width) || vp.w));
     const h = Math.max(240, Math.round(Number(height) || vp.h));
-    const nextDpr = Math.max(0.5, Math.min(3, Number(dpr) || vp.dpr));
+    const nextDpr = Math.max(0.5, Math.min(2, Number(dpr) || vp.dpr));
     if (vp.w === w && vp.h === h && Math.abs(vp.dpr - nextDpr) < 0.01) return;
     vp.w = w;
     vp.h = h;
@@ -491,7 +491,10 @@
         engineInstance.setQuality(qualityOptions(merged.quality).quality);
       }
       if (Number(merged.renderDpr) !== prevDpr) {
-        try { await engineInstance.setRenderDpr(Number(merged.renderDpr)); } catch { /* 忽略 */ }
+        const effectiveDpr = Number(merged.renderDpr) > 0
+          ? Number(merged.renderDpr)
+          : Math.min(1.5, window.__PICK_VP__?.dpr || 1);
+        try { await engineInstance.setRenderDpr(effectiveDpr); } catch { /* 忽略 */ }
       }
       if (merged.properties && typeof merged.properties === "object" && Object.keys(merged.properties).length) {
         engineInstance.setProperties(merged.properties);
@@ -530,11 +533,14 @@
         const sceneFps = softwareRendering && currentTune.quality === "auto"
           ? Math.min(Number(currentTune.fps), 15)
           : Number(currentTune.fps);
+        const effectiveDpr = Number(currentTune.renderDpr) > 0
+          ? Number(currentTune.renderDpr)
+          : Math.min(1.5, window.__PICK_VP__?.dpr || 1);
         const buildOptions = (source) => ({
           source,
           fit: currentTune.fit === "fill" ? "stretch" : currentTune.fit,
           fps: sceneFps,
-          renderDpr: Number(currentTune.renderDpr),
+          renderDpr: effectiveDpr,
           volume: currentTune.sound ? 1 : 0,
           autoplay: true,
           autoQuality: false,

@@ -218,6 +218,7 @@
       nearby: false,
       dirty: false,
       atRest: true,
+      prevCss: null,
     };
   }
 
@@ -314,17 +315,27 @@
 
   function applyStateToDOM(s) {
     const style = s.el.style;
-    style.setProperty("--rx", s.rx === 0 ? "0deg" : `${s.rx.toFixed(3)}deg`);
-    style.setProperty("--ry", s.ry === 0 ? "0deg" : `${s.ry.toFixed(3)}deg`);
-    style.setProperty("--tx", s.tx === 0 ? "0px" : `${s.tx.toFixed(3)}px`);
-    style.setProperty("--ty", s.ty === 0 ? "0px" : `${s.ty.toFixed(3)}px`);
-    style.setProperty("--itx", s.itx === 0 ? "0px" : `${s.itx.toFixed(3)}px`);
-    style.setProperty("--ity", s.ity === 0 ? "0px" : `${s.ity.toFixed(3)}px`);
-    style.setProperty("--scale", s.scale === 1 ? "1" : s.scale.toFixed(4));
-    style.setProperty("--mx", `${(s.mx * 100).toFixed(2)}%`);
-    style.setProperty("--my", `${(s.my * 100).toFixed(2)}%`);
-    s.el.classList.toggle("is-hovered", s.hovered);
-    s.el.classList.toggle("is-nearby", s.nearby);
+    const prev = s.prevCss || (s.prevCss = {});
+    const rx = s.rx === 0 ? "0deg" : `${s.rx.toFixed(3)}deg`;
+    const ry = s.ry === 0 ? "0deg" : `${s.ry.toFixed(3)}deg`;
+    const tx = s.tx === 0 ? "0px" : `${s.tx.toFixed(3)}px`;
+    const ty = s.ty === 0 ? "0px" : `${s.ty.toFixed(3)}px`;
+    const itx = s.itx === 0 ? "0px" : `${s.itx.toFixed(3)}px`;
+    const ity = s.ity === 0 ? "0px" : `${s.ity.toFixed(3)}px`;
+    const sc = s.scale === 1 ? "1" : s.scale.toFixed(4);
+    const mx = `${(s.mx * 100).toFixed(2)}%`;
+    const my = `${(s.my * 100).toFixed(2)}%`;
+    if (prev.rx !== rx) { style.setProperty("--rx", rx); prev.rx = rx; }
+    if (prev.ry !== ry) { style.setProperty("--ry", ry); prev.ry = ry; }
+    if (prev.tx !== tx) { style.setProperty("--tx", tx); prev.tx = tx; }
+    if (prev.ty !== ty) { style.setProperty("--ty", ty); prev.ty = ty; }
+    if (prev.itx !== itx) { style.setProperty("--itx", itx); prev.itx = itx; }
+    if (prev.ity !== ity) { style.setProperty("--ity", ity); prev.ity = ity; }
+    if (prev.sc !== sc) { style.setProperty("--scale", sc); prev.sc = sc; }
+    if (prev.mx !== mx) { style.setProperty("--mx", mx); prev.mx = mx; }
+    if (prev.my !== my) { style.setProperty("--my", my); prev.my = my; }
+    if (prev.hovered !== s.hovered) { s.el.classList.toggle("is-hovered", s.hovered); prev.hovered = s.hovered; }
+    if (prev.nearby !== s.nearby) { s.el.classList.toggle("is-nearby", s.nearby); prev.nearby = s.nearby; }
   }
 
   function resetTileImmediate(s) {

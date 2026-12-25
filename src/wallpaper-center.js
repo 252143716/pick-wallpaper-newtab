@@ -1696,6 +1696,7 @@
 
     refs.tuningFit.value = tune.fit || "cover";
     refs.tuningSpeed.value = String(tune.speed ?? 1);
+    if (refs.tuningTimelineMode) refs.tuningTimelineMode.value = storeSettings().timelineMode || "auto";
     refs.tuningFps.value = String(tune.fps ?? 60);
     refs.tuningQuality.value = tune.quality || "auto";
     refs.tuningDpr.value = String(tune.renderDpr ?? 0);
@@ -2352,6 +2353,11 @@
       ["1.5", "1.5×"],
       ["2", "2×"]
     ]);
+    const timelineModeField = mkSelectField("底部进度条", "video", [
+      ["hidden", "不显示"],
+      ["auto", "底边悬停自动显示"],
+      ["always", "始终显示"]
+    ]);
     const fpsField = mkSelectField("Scene 帧率", "scene", [
       ["15", "15 FPS"],
       ["30", "30 FPS"],
@@ -2386,6 +2392,7 @@
     tuningGrid.append(
       fitField.wrap,
       speedField.wrap,
+      timelineModeField.wrap,
       fpsField.wrap,
       qualityField.wrap,
       dprField.wrap,
@@ -2506,6 +2513,7 @@
       tuningTimelineDuration,
       tuningFit: fitField.sel,
       tuningSpeed: speedField.sel,
+      tuningTimelineMode: timelineModeField.sel,
       tuningFps: fpsField.sel,
       tuningQuality: qualityField.sel,
       tuningDpr: dprField.sel,
@@ -2743,6 +2751,12 @@
 
     refs.tuningFit.addEventListener("change", () => wpApi()?.updateTuning?.("fit", refs.tuningFit.value));
     refs.tuningSpeed.addEventListener("change", () => wpApi()?.updateTuning?.("speed", Number(refs.tuningSpeed.value)));
+    refs.tuningTimelineMode?.addEventListener("change", () => {
+      const mode = refs.tuningTimelineMode.value;
+      storeSettings().timelineMode = mode;
+      saveStoreSettings();
+      wpApi()?.setTimelineMode?.(mode);
+    });
     refs.tuningFps.addEventListener("change", () => wpApi()?.updateTuning?.("fps", Number(refs.tuningFps.value)));
     refs.tuningQuality.addEventListener("change", () => wpApi()?.updateTuning?.("quality", refs.tuningQuality.value));
     refs.tuningDpr.addEventListener("change", () => wpApi()?.updateTuning?.("renderDpr", Number(refs.tuningDpr.value)));

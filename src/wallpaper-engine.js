@@ -154,6 +154,8 @@
   let mirrorRevealed = false;
   let mirrorContext = null;
   let mirrorRafId = 0;
+  let lastMirrorFit = "";
+  let cachedStageMetrics = null;
   let lastMirrorTickAt = 0;
   let tickInFlightAt = 0;
   let lastFrameReceivedAt = 0;
@@ -449,8 +451,10 @@
     }
     if (mirror) {
       mirror.style.filter = filter;
+      lastMirrorFit = tune.fit || "cover";
       if (usingOffscreenMirror) {
-        mirror.style.objectFit = currentItem?.type === "video" ? tune.fit : "fill";
+        const nextFit = currentItem?.type === "video" ? lastMirrorFit : "fill";
+        if (mirror.style.objectFit !== nextFit) mirror.style.objectFit = nextFit;
       }
     }
     if (video) {
@@ -717,12 +721,24 @@
     return webwallglLoading;
   }
 
-  // Offscreen Mirror Management
-  function stageMetrics() {
+  // Offscreen Mirror Management (cached stage metrics avoid 1000Hz mousemove layout reads)
+  function computeStageMetrics() {
     const width = Math.max(320, (window.innerWidth || 1920) + 56);
     const height = Math.max(240, (window.innerHeight || 1080) + 56);
-    const dpr = Math.max(0.5, Math.min(3, window.devicePixelRatio || 1));
-    return { width, height, dpr };
+    const dpr = Math.max(0.5, Math.min(2, window.devicePixelRatio || 1));
+    cachedStageMetrics = { width, height, dpr };
+    return cachedStageMetrics;
+  }
+
+  function stageMetrics() {
+    return cachedStageMetrics || computeStageMetrics();
+  }
+
+  function effectiveSceneRenderDpr(renderDpr) {
+    const explicit = Number(renderDpr);
+    if (explicit > 0) return explicit;
+    // Cap automatic HiDPI Scene DPR at 1.5x to cut 4K GPU fill-rate by up to 44%-75%
+    return Math.min(1.5, window.devicePixelRatio || 1);
   }
 
   function slimItemForOffscreen(item) {
@@ -742,7 +758,10 @@
       mirror.width = width;
       mirror.height = height;
     }
-    mirror.style.objectFit = kind === "video" ? getTuning(currentItem?.id).fit : "fill";
+    const desiredFit = kind === "video" ? (lastMirrorFit || getTuning(currentItem?.id).fit) : "fill";
+    if (mirror.style.objectFit !== desiredFit) {
+      mirror.style.objectFit = desiredFit;
+    }
     mirrorContext.drawImage(source, 0, 0, width, height);
     lastFrameReceivedAt = performance.now();
     if (!mirrorRevealed) {
@@ -1350,11 +1369,14 @@
       applyCachedPosterToImage(item, tune).catch(() => {});
       if (loadToken !== engineLoadToken) return;
       usingOffscreenMirror = true;
+      lastMirrorFit = tune.fit || "cover";
       mirrorAttachAt = performance.now();
       mirrorLoadingBeatAt = performance.now();
       lastFrameReceivedAt = 0;
       setLoadingPill(true, `正在加载「${item.name || "动态壁纸"}」…`);
-      if (item.previewURL) sampleUrlLuminance(item.previewURL, item.id);
+      // On cold new-tab open, boot.js already restored the cached tone; skip extra HTTP preview decode
+      const bootMatched = initialAttach && window.__PICK_BOOT__?.id === item.id && window.__PICK_BOOT__?.hasPoster;
+      if (item.previewURL && !bootMatched) sampleUrlLuminance(item.previewURL, item.id);
       const metrics = stageMetrics();
       lastSentStage = { w: metrics.width, h: metrics.height, dpr: metrics.dpr };
       const message = {
@@ -1405,7 +1427,7 @@
         source,
         fit: tune.fit === "fill" ? "stretch" : tune.fit,
         fps: sceneFps,
-        renderDpr: Number(tune.renderDpr),
+        renderDpr: effectiveSceneRenderDpr(tune.renderDpr),
         volume: tune.sound ? 1 : 0,
         autoplay: !document.hidden,
         autoQuality: false,
@@ -1570,6 +1592,17 @@
     prePreviewActiveId = null;
     emit("preview-changed", { item: null });
     await applyWallpaper(restoreId, { initialAttach: true });
+  }
+
+  function setTimelineMode(mode) {
+    const normalized = ["auto", "always", "hidden"].includes(mode) ? mode : "auto";
+    const s = getSettings();
+    if (s.timelineMode !== normalized) {
+      s.timelineMode = normalized;
+      saveSettings();
+    }
+    timeline?.setMode?.(normalized);
+    return normalized;
   }
 
   function seekVideo(time) {
@@ -2181,7 +2214,7 @@
     }, { passive: true });
 
     window.addEventListener("resize", () => {
-      const metrics = stageMetrics();
+      const metrics = computeStageMetrics();
       try { localStorage.setItem(STORAGE_KEYS.VIEWPORT, JSON.stringify({ w: metrics.width, h: metrics.height, dpr: metrics.dpr })); } catch { /* 忽略 */ }
       if (usingOffscreenMirror && offscreenPort && !document.hidden) {
         lastSentStage = { w: metrics.width, h: metrics.height, dpr: metrics.dpr };
@@ -2268,6 +2301,18 @@
       timeline = window.PickTimeline((t) => seekVideo(t));
       timeline.setMode(getSettings().timelineMode || "auto");
     }
+
+    $("#videoTimelineHide")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setTimelineMode("hidden");
+      toast("已隐藏视频壁纸底部进度条（可在「自定义」抽屉随时重新开启）", 2600);
+    });
+
+    getStore()?.on?.("settings-changed", (next) => {
+      if (next && typeof next.timelineMode === "string") {
+        timeline?.setMode?.(next.timelineMode);
+      }
+    });
 
     initOffscreenBridge();
     bindEngineEvents();
@@ -2391,6 +2436,7 @@
     getRenderStatsText,
     getAudioMediaStatus: () => ({ ...audioMediaStatus }),
     warmScenePkgCache,
+    setTimelineMode,
     refreshTimeline: () => timeline?.refresh?.()
   };
 
