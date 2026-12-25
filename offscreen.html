@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>Pick Persistent Renderer</title>
+</head>
+<body style="margin:0;overflow:hidden;background:#0d1520">
+  <div id="offscreenEngine" style="position:fixed;left:0;top:0;width:1976px;height:1136px;overflow:hidden"></div>
+  <video id="offscreenVideo" muted loop playsinline preload="auto" style="position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none"></video>
+  <script src="offscreen-env.js"></script>
+  <script src="vendor/webwallgl.global.min.js"></script>
+  <script src="lib/pick-fast.js"></script>
+  <script src="offscreen.js"></script>
+</body>
+</html>

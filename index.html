@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="zh-CN" data-glass-theme="ultra-clear" data-perf-mode="normal" data-layout-mode="prism">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>Pick 新标签页</title>
+  <link rel="icon" href="icons/icon-32.png">
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/desktop.css">
+  <link rel="stylesheet" href="styles/effects.css">
+  <link rel="stylesheet" href="styles/wallpaper-center.css">
+</head>
+<body>
+  <!-- 1. Live Wallpaper Layer (always uninterrupted, z-index: 0) -->
+  <div class="wallpaper" aria-hidden="true">
+    <div id="wallpaperImage" class="wallpaper__image"></div>
+    <canvas id="wallpaperMirror" class="wallpaper__mirror"></canvas>
+    <video id="wallpaperVideo" class="wallpaper__video" muted loop playsinline preload="auto"></video>
+    <div id="wallpaperEngine" class="wallpaper__engine"></div>
+    <div id="wallpaperShade" class="wallpaper__shade"></div>
+  </div>
+
+  <!-- 2. Immediate 0ms First-Paint Boot Scripts -->
+  <script src="lib/pick-fast.js"></script>
+  <script src="boot.js"></script>
+
+  <!-- 3. Prism Spatial Desktop Viewport (pointer-events: none on empty canvas) -->
+  <div id="prismViewport" class="prism-viewport">
+    <!-- Top-Center Collapsible Search Capsule -->
+    <div id="searchCapsuleHost" class="search-capsule-host">
+      <div id="searchCapsule" class="search-capsule">
+        <form id="searchForm" class="search-capsule__form" role="search">
+          <button id="engineButton" class="search-capsule__engine" type="button" title="切换搜索引擎" aria-label="切换搜索引擎">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5 9.6 5.2v10.5l5.4-3.1-2.5-1.2-1.4-3.5 7.9 2.8v4L9.6 20.5 5 18z"/></svg>
+          </button>
+          <input id="searchInput" class="search-capsule__input" name="q" type="search" placeholder="搜索网页、快捷方式或文件夹…  (/)" autocomplete="off" aria-label="搜索内容">
+          <button class="search-capsule__submit" type="submit" title="搜索" aria-label="搜索">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+          </button>
+        </form>
+      </div>
+      <div id="searchSuggest" class="search-suggest" role="listbox" aria-label="搜索建议" hidden></div>
+    </div>
+
+    <!-- 3-Page Spatial Pager Track -->
+    <main id="pagerTrack" class="pager-track">
+      <!-- Page 0: Daily Desktop (Left & Right Distributed Ultra-Clear Glass Widgets) -->
+      <section id="pageDesktop" class="prism-page is-active" data-page="0" aria-label="日常桌面">
+        <div id="desktopCanvas" class="desktop-canvas">
+          <!-- Left-Top: Clock & Auto-Refresh Weather -->
+          <article id="widgetClockWeather" class="glass-widget glass-widget--clock" data-widget-id="clock-weather">
+            <div class="glass-widget__body clock-widget">
+              <div class="clock-display">
+                <time id="clockTime" class="clock-display__time">--:--</time>
+                <div id="clockDate" class="clock-display__date">加载中…</div>
+              </div>
+              <div id="weatherBadge" class="weather-badge" role="button" tabindex="0" title="点击切换城市或查看天气">
+                <span class="weather-badge__icon" data-weather-icon aria-hidden="true">☀</span>
+                <span class="weather-badge__temp" data-weather-temp>--°</span>
+                <div class="weather-badge__meta">
+                  <span class="weather-badge__city" data-weather-city>北京</span>
+                  <span class="weather-badge__status" data-weather-status>自动更新中…</span>
+                </div>
+                <button class="weather-badge__refresh" data-weather-refresh type="button" title="立即刷新天气" aria-label="立即刷新天气">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.2 5.5M20 4v7h-7"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="widget-resize-handle" data-resize-handle="se" aria-hidden="true"></div>
+          </article>
+
+          <!-- Left-Mid: Shortcuts Grid -->
+          <article id="widgetShortcuts" class="glass-widget glass-widget--shortcuts" data-widget-id="shortcuts">
+            <header class="glass-widget__header">
+              <span class="glass-widget__title">常用快捷</span>
+              <div class="glass-widget__actions">
+                <button class="glass-widget__mini-btn" data-action="add-shortcut" type="button" title="添加快捷方式" aria-label="添加快捷方式">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                </button>
+              </div>
+            </header>
+            <div class="glass-widget__body">
+              <div id="desktopShortcutsGrid" class="prism-tile-grid" aria-label="常用快捷方式"></div>
+            </div>
+            <div class="widget-resize-handle" data-resize-handle="se" aria-hidden="true"></div>
+          </article>
+
+          <!-- Left-Bottom: Glass Music Player (SMTC + Mainstream Search + Playlists) -->
+          <article id="widgetMusic" class="glass-widget glass-widget--music" data-widget-id="music">
+            <div class="glass-widget__body music-widget">
+              <div id="musicDisc" class="music-disc" aria-hidden="true">
+                <div class="music-disc__art"></div>
+                <div class="music-disc__groove"></div>
+                <div class="music-disc__spindle"></div>
+              </div>
+              <div class="music-widget__content">
+                <div class="music-widget__top">
+                  <div class="music-widget__meta">
+                    <div id="musicTitle" class="music-widget__title">音乐</div>
+                    <div id="musicArtist" class="music-widget__artist">搜歌 / 歌单 / 系统媒体同步</div>
+                  </div>
+                  <div class="music-widget__actions">
+                    <button id="musicOpenSearch" class="glass-icon-btn" type="button" title="全平台搜歌与歌单导入" aria-label="搜歌与歌单导入">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                    </button>
+                    <button id="musicToggleCollapse" class="glass-icon-btn" type="button" title="折叠/展开播放器" aria-label="折叠或展开播放器">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="music-widget__progress-row">
+                  <div class="music-progress" aria-label="播放进度">
+                    <div id="musicProgressFill" class="music-progress__fill"></div>
+                  </div>
+                  <span id="musicTime" class="music-widget__time">00:00</span>
+                </div>
+                <div class="music-widget__controls">
+                  <button id="musicPrev" class="music-ctrl-btn" type="button" title="上一首" aria-label="上一首">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 20 9 12l10-8v16ZM5 19V5"/></svg>
+                  </button>
+                  <button id="musicPlayPause" class="music-ctrl-btn music-ctrl-btn--play" type="button" title="播放/暂停" aria-label="播放或暂停">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+                  </button>
+                  <button id="musicNext" class="music-ctrl-btn" type="button" title="下一首" aria-label="下一首">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 4 10 8-10 8V4ZM19 5v14"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="widget-resize-handle" data-resize-handle="se" aria-hidden="true"></div>
+          </article>
+
+          <!-- Right-Top: Folders & Quick Tools -->
+          <article id="widgetFolders" class="glass-widget glass-widget--folders" data-widget-id="folders">
+            <header class="glass-widget__header">
+              <span class="glass-widget__title">文件夹</span>
+              <div class="glass-widget__actions">
+                <button class="glass-widget__mini-btn" data-action="add-folder" type="button" title="新建文件夹" aria-label="新建文件夹">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                </button>
+              </div>
+            </header>
+            <div class="glass-widget__body">
+              <div id="desktopFoldersGrid" class="prism-tile-grid" aria-label="桌面文件夹"></div>
+              <div id="desktopToolsRow" class="tools-row" aria-label="桌面快捷工具"></div>
+            </div>
+            <div class="widget-resize-handle" data-resize-handle="se" aria-hidden="true"></div>
+          </article>
+
+          <!-- Right-Mid: Quick Widgets (To-Do / Memo / Performance Monitor) -->
+          <article id="widgetQuick" class="glass-widget glass-widget--quick" data-widget-id="quick-widgets">
+            <header class="glass-widget__header glass-widget__header--tabs">
+              <div class="quick-tabs" role="tablist" aria-label="快捷小组件">
+                <button class="quick-tab is-active" type="button" role="tab" data-quick-tab="todo" aria-selected="true">待办</button>
+                <button class="quick-tab" type="button" role="tab" data-quick-tab="memo" aria-selected="false">便签</button>
+                <button class="quick-tab" type="button" role="tab" data-quick-tab="perf" aria-selected="false">性能</button>
+              </div>
+            </header>
+            <div class="glass-widget__body quick-widget">
+              <div class="quick-panel is-active" data-quick-panel="todo">
+                <div class="quick-todo-compose">
+                  <input id="quickTodoInput" class="glass-input" type="text" placeholder="添加待办事项，按回车保存…" autocomplete="off" aria-label="添加待办事项">
+                </div>
+                <ul id="quickTodoList" class="quick-todo-list" aria-label="待办清单"></ul>
+              </div>
+              <div class="quick-panel" data-quick-panel="memo" hidden>
+                <textarea id="quickMemo" class="quick-memo" placeholder="随手记下灵感、链接或备忘…（实时自动保存）" aria-label="便签内容"></textarea>
+              </div>
+              <div class="quick-panel" data-quick-panel="perf" hidden>
+                <div id="quickPerfStats" class="quick-perf-stats">等待引擎状态…</div>
+              </div>
+            </div>
+            <div class="widget-resize-handle" data-resize-handle="se" aria-hidden="true"></div>
+          </article>
+
+          <!-- Right-Bottom: Compact Control Dock -->
+          <article id="widgetDock" class="glass-widget glass-widget--dock" data-widget-id="dock">
+            <div class="glass-widget__body dock-bar" role="toolbar" aria-label="桌面功能栏">
+              <button id="dockWallpaper" class="dock-btn" type="button" title="壁纸中心">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m3 16 5-5 4 4 3-3 6 5"/><circle cx="15.5" cy="9" r="1.2"/></svg>
+                <span>壁纸</span>
+              </button>
+              <button id="dockSettings" class="dock-btn" type="button" title="自定义与玻璃主题">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06-2.4 2.4-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21h-3.4v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06-2.4-2.4.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3v-3.4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06 2.4-2.4.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3h3.4v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06 2.4 2.4-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21v3.4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+                <span>自定义</span>
+              </button>
+              <button id="dockImmersive" class="dock-btn" type="button" title="纯净赏壁纸模式（双击空白处可退出）">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                <span>纯净</span>
+              </button>
+              <button id="dockWheelLock" class="dock-btn is-active" type="button" title="开启/关闭滚轮翻页">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="5"/><path d="M12 7v4"/></svg>
+                <span>翻页</span>
+              </button>
+              <button id="dockEditLayout" class="dock-btn" type="button" title="编辑桌面布局（拖拽/调整大小/锁定）">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                <span>布局</span>
+              </button>
+            </div>
+            <div class="widget-resize-handle" data-resize-handle="se" aria-hidden="true"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Page 1: Quick Hub (100% Lazy-Loaded) -->
+      <section id="pageQuickHub" class="prism-page" data-page="1" data-lazy="true" aria-label="快捷中心"></section>
+
+      <!-- Page 2: Unified Glass Wallpaper Center (100% Lazy-Loaded) -->
+      <section id="pageWallpaperCenter" class="prism-page" data-page="2" data-lazy="true" aria-label="壁纸中心"></section>
+    </main>
+
+    <!-- Bottom-Center Spatial Page Navigation Pill -->
+    <nav id="pagerNav" class="pager-nav" aria-label="桌面页面导航">
+      <button class="pager-nav__btn is-active" type="button" data-page-target="0">
+        <span class="pager-nav__dot" aria-hidden="true"></span>
+        <span>日常桌面</span>
+      </button>
+      <button class="pager-nav__btn" type="button" data-page-target="1">
+        <span class="pager-nav__dot" aria-hidden="true"></span>
+        <span>快捷中心</span>
+      </button>
+      <button class="pager-nav__btn" type="button" data-page-target="2">
+        <span class="pager-nav__dot" aria-hidden="true"></span>
+        <span>壁纸中心</span>
+      </button>
+      <span id="pagerWheelBadge" class="pager-nav__wheel-badge" title="滚轮翻页状态">滚轮翻页</span>
+    </nav>
+  </div>
+
+  <!-- 4. Folder Center FLIP Expansion Stage -->
+  <div id="folderStage" class="folder-stage" hidden>
+    <div id="folderBackdrop" class="folder-stage__backdrop"></div>
+    <div id="folderPanel" class="folder-stage__panel" role="dialog" aria-modal="true" aria-label="文件夹展开视图">
+      <header class="folder-stage__header">
+        <input id="folderTitleInput" class="folder-stage__title" type="text" maxlength="24" placeholder="未命名文件夹" aria-label="编辑文件夹名称">
+        <span id="folderCountBadge" class="folder-stage__count">0 项</span>
+        <button id="folderCloseBtn" class="folder-stage__close" type="button" title="关闭文件夹 (Esc)" aria-label="关闭文件夹">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </header>
+      <div id="folderGrid" class="folder-stage__grid" data-cols="3"></div>
+      <div id="folderPagination" class="folder-stage__pagination" hidden>
+        <button id="folderPagePrev" class="folder-stage__page-btn" type="button" title="上一页" aria-label="上一页">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <div id="folderPageDots" class="folder-stage__dots"></div>
+        <button id="folderPageNext" class="folder-stage__page-btn" type="button" title="下一页" aria-label="下一页">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. One-Click Classic Mode Shell -->
+  <div id="classicShell" class="classic-shell" hidden>
+    <header class="classic-topbar">
+      <div class="classic-topbar__left">
+        <button id="exitClassicMode" class="classic-return-btn" type="button" title="切换回 Pick 桌面">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 9l9 6 9-6-9-6ZM3 15l9 6 9-6"/></svg>
+          <span>切回 Pick 桌面</span>
+        </button>
+      </div>
+      <div class="classic-topbar__right">
+        <button class="classic-topbar__btn" data-classic-action="immersive" type="button" title="纯净模式">纯净</button>
+        <button class="classic-topbar__btn" data-classic-action="wallpaper" type="button" title="壁纸中心">Wallpaper</button>
+        <button class="classic-topbar__btn" data-classic-action="settings" type="button" title="设置">设置</button>
+      </div>
+    </header>
+    <div class="classic-home">
+      <div class="classic-brand" aria-label="Pick">
+        <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M18 13h34v74H18zM40 13l42 37-42 37z"/></svg>
+      </div>
+      <form class="classic-search" data-classic-search-form role="search">
+        <button class="classic-search__engine" data-classic-engine type="button" title="切换搜索引擎" aria-label="切换搜索引擎">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5 9.6 5.2v10.5l5.4-3.1-2.5-1.2-1.4-3.5 7.9 2.8v4L9.6 20.5 5 18z"/></svg>
+        </button>
+        <input class="classic-search__input" data-classic-search-input type="search" placeholder="搜索…" autocomplete="off" aria-label="经典模式搜索">
+        <button class="classic-search__submit" type="submit" title="搜索" aria-label="搜索">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+        </button>
+      </form>
+      <section class="classic-bookmarks" data-classic-bookmarks aria-label="快捷书签"></section>
+    </div>
+  </div>
+
+  <!-- 6. Pure Mode Exit Button & Overlay Video Timeline -->
+  <button type="button" id="exitWallpaper" class="exit-wallpaper">退出纯净模式</button>
+  <div class="video-timeline video-timeline--overlay" hidden>
+    <span class="elapsed">00:00</span>
+    <input aria-label="视频播放进度" title="拖动调整进度，左右键快退或快进 5 秒" type="range" min="0" max="1" value="0" step="0.01">
+    <span class="duration">00:00</span>
+  </div>
+
+  <!-- 7. Right-Click Glass Context Menu -->
+  <div id="contextMenu" class="prism-context-menu" role="menu" hidden></div>
+
+  <!-- 8. Slide-Out Glass Settings & Customization Drawer -->
+  <aside id="settingsDrawer" class="prism-drawer" role="dialog" aria-label="自定义与设置" hidden></aside>
+
+  <!-- 9. Full Glass Music Search & Account Playlist Import Modal -->
+  <div id="musicModal" class="prism-modal" role="dialog" aria-modal="true" aria-label="音乐搜索与歌单管理" hidden></div>
+
+  <!-- 10. City Weather Search & Auto-Refresh Modal -->
+  <div id="weatherModal" class="prism-modal" role="dialog" aria-modal="true" aria-label="城市与天气设置" hidden></div>
+
+  <!-- 11. Add/Edit Shortcut or Folder + Custom Icon Modal -->
+  <div id="itemDialog" class="prism-modal" role="dialog" aria-modal="true" aria-label="编辑快捷方式与图标" hidden></div>
+
+  <!-- 12. Wallpaper Source Removal Dialog (Base Contract IDs) -->
+  <dialog id="removeDialog" aria-labelledby="removeTitle" aria-describedby="removeHint">
+    <h3 id="removeTitle">删除壁纸</h3>
+    <strong id="removeName" dir="auto"></strong>
+    <div id="removeDetails" hidden>
+      <span id="removeSize"></span>
+      <bdi id="removePath" dir="ltr"></bdi>
+    </div>
+    <p id="removeHint" role="status"></p>
+    <footer>
+      <button type="button" class="prism-btn" id="removeCancel" autofocus>取消</button>
+      <button type="button" class="prism-btn" id="removeCopy" hidden>仅移除副本</button>
+      <button type="button" class="prism-btn prism-btn--danger" id="removeConfirm" hidden>移到回收站</button>
+    </footer>
+  </dialog>
+
+  <!-- 13. Status Toast & Non-Blocking Wallpaper Loading Pill -->
+  <div id="wallpaperLoadingPill" class="wallpaper-loading-pill" role="status" aria-live="polite" hidden></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- 14. Deferred Scripts in Exact Architecture Order -->
+  <script defer src="lib/interactive.js"></script>
+  <script defer src="lib/timeline.js"></script>
+  <script defer src="lib/workshop-query.js"></script>
+  <script defer src="lib/wallpaper-meta.js"></script>
+  <script defer src="src/config.js"></script>
+  <script defer src="src/store.js"></script>
+  <script defer src="src/wallpaper-engine.js"></script>
+  <script defer src="src/physics-3d.js"></script>
+  <script defer src="src/folder-stage.js"></script>
+  <script defer src="src/pager.js"></script>
+  <script defer src="src/search-capsule.js"></script>
+  <script defer src="src/widgets.js"></script>
+  <script defer src="src/desktop-layout.js"></script>
+  <script defer src="src/quick-hub.js"></script>
+  <script defer src="src/wallpaper-center.js"></script>
+  <script defer src="src/main.js"></script>
+</body>
+</html>

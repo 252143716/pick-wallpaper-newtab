@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "Pick",
+  "version": "2.0.0",
+  "description": "Pick 新标签页：无需启动 Wallpaper Engine，直接在浏览器运行 Steam Scene/Web/视频壁纸，内置轻透玻璃桌面、3D 磁吸图标、文件夹展开、跨平台音乐歌单与自动天气。",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuhlpAbcDlLotoUaVHKxHhUTPlEobInjPd3KzePQ3HNOcOVlJPze8rk6YBUr9lz8xoLvv8dfHG2sG/Yg6bXK/d5YRap1JuRV1IoH9YrXfmjRreaekgWl+K/Y7zHfn/PvsrCdwoDImEy7Mhp+6qnJn9U2WgIKw90z7YtLkb07i5qgmEjv5nGSuV6v2nP840pNiocijiLq2xEeYc2W1kokV6eMMcnVvIXi5YuSjT1obT6LlGl76jXBzfd8oMnxl0ER8ey9rIlEEY/RYi2bmrwvfGKfY4Ht43KclKNkdn6UVwXfbO+T77p+0tEJ6+ajgE83gsXpxvwcFae5Ilxp8qxoE7QIDAQAB",
+  "permissions": [
+    "storage",
+    "offscreen",
+    "nativeMessaging"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:43198/*",
+    "http://127.0.0.1:43197/*",
+    "https://api.open-meteo.com/*",
+    "https://geocoding-api.open-meteo.com/*",
+    "https://suggestion.baidu.com/*",
+    "https://api.bing.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "chrome_url_overrides": {
+    "newtab": "index.html"
+  },
+  "action": {
+    "default_title": "打开 Pick 新标签页"
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  }
+}

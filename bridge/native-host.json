@@ -1,0 +1,9 @@
+{
+  "name": "com.pickwallpaper.prism",
+  "description": "Pick Prism New Tab Local Bridge Auto-Launcher",
+  "path": "native-host.bat",
+  "type": "stdio",
+  "allowed_origins": [
+    "chrome-extension://fipmbfhohhgejnieonccenpiohjcbokm/"
+  ]
+}

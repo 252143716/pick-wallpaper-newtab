@@ -1,0 +1,372 @@
+/* ==========================================================================
+   Pick Prism Desktop — LUCE Design Tokens & Switchable Glass Themes
+   Zero startup animations; themes ONLY affect UI surfaces, NEVER the wallpaper.
+   ========================================================================== */
+
+:root {
+  /* Typography */
+  --font-sans: "Segoe UI Variable Display", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --font-mono: "Cascadia Code", Consolas, "JetBrains Mono", ui-monospace, monospace;
+
+  /* Accent Palette (Customizable via UI Accent Color) */
+  --prism-cyan: #7dd3fc;
+  --prism-cyan-rgb: 125, 211, 252;
+  --prism-mint: #6ee7b7;
+  --prism-lavender: #c4b5fd;
+  --prism-rose: #f9a8d4;
+  --prism-sky: #38bdf8;
+  --prism-danger: #fb7185;
+  --prism-amber: #fcd34d;
+
+  --prism-gradient: linear-gradient(
+    90deg,
+    var(--prism-cyan) 0%,
+    #6ee7b7 28%,
+    #c4b5fd 56%,
+    #f9a8d4 80%,
+    var(--prism-cyan) 100%
+  );
+  --prism-border-gradient: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.56) 0%,
+    rgba(var(--prism-cyan-rgb), 0.34) 36%,
+    rgba(110, 231, 183, 0.28) 68%,
+    rgba(196, 181, 253, 0.42) 100%
+  );
+
+  /* Crisp Text Over Any Live Wallpaper */
+  --text-primary: rgba(255, 255, 255, 0.96);
+  --text-secondary: rgba(240, 248, 255, 0.80);
+  --text-muted: rgba(224, 238, 252, 0.62);
+  --text-shadow-soft: 0 1px 6px rgba(6, 15, 28, 0.54), 0 0 1px rgba(6, 15, 28, 0.32);
+  --text-shadow-strong: 0 2px 14px rgba(4, 12, 24, 0.72), 0 1px 3px rgba(4, 12, 24, 0.55);
+
+  /* Dynamic User-Tunable Glass Controls */
+  --glass-rgb: 255, 255, 255;
+  --glass-alpha: 0.12;
+  --glass-blur: 11px;
+  --glass-radius: 16px;
+  --glass-radius-sm: 12px;
+  --glass-radius-lg: 22px;
+  --glass-radius-pill: 999px;
+
+  /* Theme-Driven Surface Tokens (Default: ultra-clear) */
+  --glass-bg: rgba(var(--glass-rgb), var(--glass-alpha, 0.12));
+  --glass-bg-hover: rgba(var(--glass-rgb), calc(var(--glass-alpha, 0.12) + 0.08));
+  --glass-bg-active: rgba(var(--glass-rgb), calc(var(--glass-alpha, 0.12) + 0.12));
+  --glass-bg-elevated: rgba(16, 26, 42, 0.72);
+  --glass-bg-modal: rgba(14, 23, 38, 0.82);
+  --glass-bg-input: rgba(var(--glass-rgb), 0.14);
+  --glass-bg-input-focus: rgba(var(--glass-rgb), 0.22);
+
+  --glass-border: rgba(255, 255, 255, 0.28);
+  --glass-border-hover: rgba(255, 255, 255, 0.44);
+  --glass-border-accent: rgba(var(--prism-cyan-rgb), 0.58);
+
+  --glass-filter: blur(var(--glass-blur, 11px)) saturate(135%);
+  --glass-filter-elevated: blur(calc(var(--glass-blur, 11px) + 7px)) saturate(148%);
+
+  --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.36), inset 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+  --glass-shadow: 0 10px 30px rgba(4, 12, 26, 0.20), 0 2px 8px rgba(4, 12, 26, 0.12);
+  --glass-shadow-hover: 0 14px 36px rgba(4, 14, 30, 0.28), 0 0 20px rgba(var(--prism-cyan-rgb), 0.16);
+
+  /* Tile Surfaces */
+  --tile-bg: rgba(var(--glass-rgb), calc(var(--glass-alpha, 0.12) + 0.03));
+  --tile-bg-hover: rgba(var(--glass-rgb), calc(var(--glass-alpha, 0.12) + 0.13));
+  --tile-border: rgba(255, 255, 255, 0.28);
+  --tile-border-hover: rgba(255, 255, 255, 0.50);
+  --tile-shadow: 0 6px 18px rgba(4, 12, 26, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.34);
+  --tile-shadow-hover: 0 14px 34px rgba(4, 14, 30, 0.30), 0 0 18px rgba(var(--prism-cyan-rgb), 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.52);
+
+  /* Motion Timing (interactions only, NEVER startup entrance) */
+  --ease-prism: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-snappy: cubic-bezier(0.2, 0.9, 0.25, 1);
+  --dur-fast: 150ms;
+  --dur-med: 240ms;
+  --dur-page: 420ms;
+
+  /* Z-Index Layers */
+  --z-wallpaper: 0;
+  --z-timeline: 6;
+  --z-viewport: 10;
+  --z-search: 30;
+  --z-pager-nav: 35;
+  --z-exit-immersive: 45;
+  --z-folder-stage: 60;
+  --z-drawer: 70;
+  --z-modal: 80;
+  --z-context-menu: 90;
+  --z-toast: 100;
+}
+
+/* ==========================================================================
+   Theme 1: Ultra-Clear (Default Frosted Glass)
+   ========================================================================== */
+html[data-glass-theme="ultra-clear"] {
+  --glass-bg: rgba(var(--glass-rgb), var(--glass-alpha, 0.12));
+  --glass-border: rgba(255, 255, 255, 0.28);
+  --glass-filter: blur(var(--glass-blur, 11px)) saturate(135%);
+  --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.36), inset 0 0 0 0.5px rgba(255, 255, 255, 0.14);
+}
+
+/* ==========================================================================
+   Auto-Adaptive High-Contrast Text & Surface on Light / Bright Wallpapers
+   ========================================================================== */
+html[data-wallpaper-tone="light"][data-text-color-mode="auto"] {
+  --text-primary: rgba(15, 23, 42, 0.96);
+  --text-secondary: rgba(15, 23, 42, 0.80);
+  --text-muted: rgba(30, 41, 59, 0.68);
+  --text-shadow-soft: 0 1px 4px rgba(255, 255, 255, 0.82);
+  --text-shadow-strong: 0 1px 12px rgba(255, 255, 255, 0.92);
+}
+
+html[data-wallpaper-tone="light"][data-ui-color-mode="auto"] {
+  --prism-cyan: #0369a1;
+  --prism-cyan-rgb: 3, 105, 161;
+  --glass-border: rgba(15, 23, 42, 0.18);
+  --glass-border-hover: rgba(15, 23, 42, 0.30);
+  --glass-border-accent: rgba(3, 105, 161, 0.58);
+  --tile-border: rgba(15, 23, 42, 0.16);
+  --glass-bg-input: rgba(255, 255, 255, 0.42);
+  --glass-bg-input-focus: rgba(255, 255, 255, 0.62);
+  --glass-shadow: 0 10px 28px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+html[data-wallpaper-tone="light"][data-ui-color-mode="auto"][data-glass-theme="ultra-clear"] {
+  --glass-bg: rgba(var(--glass-rgb), calc(var(--glass-alpha, 0.13) + 0.28));
+  --glass-bg-hover: rgba(var(--glass-rgb), calc(var(--glass-alpha, 0.13) + 0.36));
+  --tile-bg: rgba(var(--glass-rgb), calc(var(--glass-alpha, 0.13) + 0.30));
+  --tile-bg-hover: rgba(var(--glass-rgb), calc(var(--glass-alpha, 0.13) + 0.44));
+}
+
+html[data-wallpaper-tone="light"][data-ui-color-mode="auto"][data-glass-theme="liquid"] {
+  --glass-bg: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, calc(var(--glass-alpha, 0.12) + 0.34)) 0%,
+    rgba(241, 245, 249, calc(var(--glass-alpha, 0.12) + 0.24)) 55%,
+    rgba(186, 230, 253, calc(var(--glass-alpha, 0.12) + 0.26)) 100%
+  );
+  --tile-bg: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, calc(var(--glass-alpha, 0.12) + 0.36)) 0%,
+    rgba(224, 242, 254, calc(var(--glass-alpha, 0.12) + 0.26)) 100%
+  );
+}
+
+html[data-wallpaper-tone="light"][data-ui-color-mode="auto"] .dock-btn.is-active {
+  background: rgba(3, 105, 161, 0.18);
+  border-color: rgba(3, 105, 161, 0.52);
+  color: #0c4a6e;
+}
+
+html[data-wallpaper-tone="light"][data-text-color-mode="auto"] .prism-tile__glass {
+  border-color: rgba(15, 23, 42, 0.16);
+}
+
+html[data-wallpaper-tone="light"][data-text-color-mode="auto"] .quick-todo-item,
+html[data-wallpaper-tone="light"][data-text-color-mode="auto"] .weather-badge,
+html[data-wallpaper-tone="light"][data-text-color-mode="auto"] .tool-chip,
+html[data-wallpaper-tone="light"][data-text-color-mode="auto"] .perf-stat-row {
+  background: rgba(255, 255, 255, 0.34);
+  border-color: rgba(15, 23, 42, 0.14);
+}
+
+/* ==========================================================================
+   Theme 2: Liquid Glass (Specular Bevel + Richer Refraction + Dynamic Sheen)
+   ========================================================================== */
+html[data-glass-theme="liquid"] {
+  --glass-bg: linear-gradient(
+    145deg,
+    rgba(var(--glass-rgb), calc(var(--glass-alpha, 0.12) + 0.12)) 0%,
+    rgba(var(--glass-rgb), calc(var(--glass-alpha, 0.12) + 0.03)) 48%,
+    rgba(var(--prism-cyan-rgb), calc(var(--glass-alpha, 0.12) + 0.06)) 100%
+  );
+  --glass-bg-hover: linear-gradient(
+    145deg,
+    rgba(var(--glass-rgb), calc(var(--glass-alpha, 0.12) + 0.20)) 0%,
+    rgba(var(--glass-rgb), calc(var(--glass-alpha, 0.12) + 0.09)) 52%,
+    rgba(var(--prism-cyan-rgb), calc(var(--glass-alpha, 0.12) + 0.14)) 100%
+  );
+  --glass-border: rgba(255, 255, 255, 0.46);
+  --glass-border-hover: rgba(255, 255, 255, 0.70);
+  --glass-filter: blur(calc(var(--glass-blur, 11px) + 4px)) saturate(175%) brightness(1.06);
+  --glass-filter-elevated: blur(calc(var(--glass-blur, 11px) + 10px)) saturate(185%) brightness(1.06);
+  --glass-inset:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.68),
+    inset 0 -1px 0 rgba(125, 211, 252, 0.30),
+    inset 1px 0 0 rgba(255, 255, 255, 0.24),
+    inset -1px 0 0 rgba(196, 181, 253, 0.22);
+  --glass-shadow:
+    0 14px 38px rgba(4, 14, 30, 0.26),
+    0 2px 10px rgba(125, 211, 252, 0.14);
+  --glass-shadow-hover:
+    0 18px 44px rgba(4, 16, 36, 0.34),
+    0 0 28px rgba(125, 211, 252, 0.24);
+  --tile-bg: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, calc(var(--glass-alpha, 0.12) + 0.12)) 0%,
+    rgba(220, 246, 255, calc(var(--glass-alpha, 0.12) + 0.03)) 60%,
+    rgba(196, 181, 253, calc(var(--glass-alpha, 0.12) + 0.08)) 100%
+  );
+  --tile-bg-hover: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, calc(var(--glass-alpha, 0.12) + 0.22)) 0%,
+    rgba(210, 245, 255, calc(var(--glass-alpha, 0.12) + 0.12)) 55%,
+    rgba(196, 181, 253, calc(var(--glass-alpha, 0.12) + 0.16)) 100%
+  );
+  --tile-border: rgba(255, 255, 255, 0.48);
+  --tile-border-hover: rgba(255, 255, 255, 0.78);
+  --tile-shadow:
+    0 8px 24px rgba(4, 14, 30, 0.22),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.65),
+    inset 0 -1px 0 rgba(125, 211, 252, 0.26);
+  --tile-shadow-hover:
+    0 16px 38px rgba(4, 16, 36, 0.34),
+    0 0 26px rgba(125, 211, 252, 0.30),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.80);
+}
+
+/* ==========================================================================
+   Theme 3: Minimal Transparent (Frameless Floating Icons & Crisp Shadows)
+   ========================================================================== */
+html[data-glass-theme="minimal"] {
+  --glass-bg: transparent;
+  --glass-bg-hover: rgba(255, 255, 255, 0.07);
+  --glass-bg-active: rgba(255, 255, 255, 0.12);
+  --glass-border: transparent;
+  --glass-border-hover: rgba(255, 255, 255, 0.20);
+  --glass-filter: none;
+  --glass-inset: none;
+  --glass-shadow: none;
+  --glass-shadow-hover: none;
+  --tile-bg: transparent;
+  --tile-bg-hover: rgba(16, 26, 42, 0.44);
+  --tile-border: transparent;
+  --tile-border-hover: rgba(255, 255, 255, 0.28);
+  --tile-shadow: none;
+  --tile-shadow-hover: 0 10px 26px rgba(0, 0, 0, 0.32);
+  --text-shadow-soft: 0 2px 10px rgba(3, 10, 22, 0.86), 0 1px 3px rgba(0, 0, 0, 0.70);
+  --text-shadow-strong: 0 3px 16px rgba(3, 10, 22, 0.92), 0 1px 4px rgba(0, 0, 0, 0.78);
+}
+
+/* ==========================================================================
+   Low Performance Mode (Zero Backdrop Blur, Zero Heavy Shadows / Ribbons)
+   ========================================================================== */
+html[data-perf-mode="low"] {
+  --glass-filter: none;
+  --glass-filter-elevated: none;
+  --glass-bg: rgba(18, 28, 44, 0.56);
+  --glass-bg-hover: rgba(24, 36, 56, 0.68);
+  --glass-bg-elevated: rgba(14, 22, 36, 0.88);
+  --glass-bg-modal: rgba(14, 22, 36, 0.92);
+  --glass-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
+  --glass-shadow-hover: 0 6px 16px rgba(0, 0, 0, 0.28);
+  --tile-bg: rgba(18, 28, 44, 0.52);
+  --tile-bg-hover: rgba(24, 38, 58, 0.74);
+  --tile-shadow: none;
+  --tile-shadow-hover: 0 4px 14px rgba(0, 0, 0, 0.30);
+}
+
+html[data-perf-mode="low"] *,
+html[data-perf-mode="low"] *::before,
+html[data-perf-mode="low"] *::after {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* ==========================================================================
+   Layout Mode Switching (Prism vs One-Click Classic Fallback)
+   ========================================================================== */
+html[data-layout-mode="classic"] #prismViewport,
+html[data-layout-mode="classic"] #folderStage {
+  display: none !important;
+}
+
+html[data-layout-mode="classic"] #classicShell {
+  display: flex !important;
+}
+
+html[data-layout-mode="prism"] #classicShell {
+  display: none !important;
+}
+
+/* ==========================================================================
+   Base Reset & Crisp Scrollbars
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  min-width: 320px;
+  overflow: hidden;
+  background: #0b1320;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button,
+select {
+  cursor: pointer;
+}
+
+svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Subtle Translucent Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.24);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(125, 211, 252, 0.52);
+}
+
+/* Reduced Motion Respect */
+@media (prefers-reduced-motion: reduce) {
+  .prism-tile__ribbon::before,
+  .music-disc.is-playing,
+  .wp-sub-btn__bar {
+    animation: none !important;
+  }
+}

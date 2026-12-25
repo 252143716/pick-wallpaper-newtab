@@ -1,0 +1,7 @@
+# Temporary & OS files
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+tmp/
+node_modules/
